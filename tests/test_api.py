@@ -8,6 +8,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from pathlib import Path
+from unittest.mock import patch
 
 from backup import backup
 from bank import database
@@ -50,6 +51,9 @@ class Client:
 
 class ServerTests(unittest.TestCase):
     def setUp(self):
+        quiet = patch("bank.server.Handler.log_request")
+        quiet.start()
+        self.addCleanup(quiet.stop)
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "test.sqlite3"
@@ -254,7 +258,9 @@ class ServerTests(unittest.TestCase):
             db.execute("""CREATE TRIGGER stop_second BEFORE INSERT ON entries
                 WHEN NEW.account_id=2 BEGIN SELECT RAISE(ABORT,'forced'); END""")
         self.demo("manager")
-        self.decide(201, status=500)
+        with patch("bank.server.traceback.print_exc") as log:
+            self.decide(201, status=500)
+            log.assert_called_once()
         self.assertEqual(self.pair(), [12500000, 3650000])
         self.assertEqual(self.get("requests/201")["entries"], [])
         self.assertEqual(self.get("requests/201")["status"], "pending")
