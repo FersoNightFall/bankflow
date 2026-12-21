@@ -28,7 +28,7 @@ def backup(source, output):
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description="Резервное копирование PulseUX")
+    cli = argparse.ArgumentParser(description="Резервное копирование BankFlow")
     cli.add_argument("source", type=Path)
     cli.add_argument("output", type=Path)
     args = cli.parse_args()

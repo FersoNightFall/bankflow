@@ -229,7 +229,6 @@ function render() {
     requests: operator()
       ? btn("new", "Новая заявка", "Plus", "primary")
       : btn("queue", "На рассмотрении", "Filter", "primary"),
-    entries: file("entries", "Выгрузить CSV"),
     report:
       file("report", "Скачать CSV", "?days=" + state.days) +
       btn("print", "Печать", "Printer", "primary"),
@@ -538,7 +537,7 @@ function results(v) {
   );
   let start = state.page * limit;
   const args = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
-  return `<div class="listing"><span>Найдено <b>${list.length}</b></span>${!q && v === "requests" ? file("requests", "Скачать CSV", "?" + args) : ""}</div>
+  return `<div class="listing"><span>Найдено <b>${list.length}</b></span>${!q && ["requests", "entries"].includes(v) ? file(v, "Скачать CSV", "?" + args) : ""}</div>
   ${list.length ? table(v, list.slice(start, start + limit)) : empty(q || Object.values(f).some(Boolean) ? "Записей по этим фильтрам нет" : "Пока нет записей")}
   ${
     list.length > limit

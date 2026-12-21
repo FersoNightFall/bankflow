@@ -87,6 +87,14 @@ def check(page):
     submit()
     expect(e("dialog")).to_contain_text("СЧ-0031")
     close()
+    nav("entries")
+    e('[data-filter="account_id"]').select_option("2")
+    expect(e("#results a[download]")).to_have_attribute(
+        "href", "/api/entries.csv?account_id=2"
+    )
+    e("#search").fill("Волков")
+    expect(e("#results a[download]")).to_have_count(0)
+    expect(e("#results tr[data-act]").first).to_contain_text("Волков")
     nav("report")
     e("#period").select_option("30")
     expect(e('a[href*="report.csv"]')).to_have_attribute(
@@ -147,7 +155,7 @@ def main():
                 page = browser.new_page(
                     locale="ru-RU", viewport={"width": 1440, "height": 970}
                 )
-                page.on("pageerror", errors.append)
+                page.on("pageerror", lambda error, log=errors: log.append(str(error)))
                 page.goto(url)
                 scenario(page)
                 assert not errors, errors
